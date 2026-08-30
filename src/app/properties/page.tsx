@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import React, { useState, useEffect, FormEvent, ChangeEvent, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Search,
@@ -15,7 +15,7 @@ import PropertyFilters from '../../components/PropertyFilters';
 import { propertyApi } from '../../lib/api';
 import { Property, PropertyQueryParams } from '../../types';
 
-export default function PropertiesPage() {
+function PropertiesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -306,5 +306,20 @@ export default function PropertiesPage() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function PropertiesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+          <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs font-semibold text-slate-500">Loading properties...</p>
+        </div>
+      }
+    >
+      <PropertiesContent />
+    </Suspense>
   );
 }
