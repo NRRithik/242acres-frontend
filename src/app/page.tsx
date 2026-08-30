@@ -85,6 +85,8 @@ const PROPERTY_CATEGORIES = [
   },
 ];
 
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   let featuredProperties: Property[] = [];
   let totalPropertiesCount = 50000;
@@ -97,8 +99,10 @@ export default async function HomePage() {
         totalPropertiesCount = statsRes.data.totalProperties;
       }
     }
-  } catch (err) {
-    console.error('Failed to load stats on homepage', err);
+  } catch (err: any) {
+    if (err?.digest !== 'DYNAMIC_SERVER_USAGE') {
+      console.error('Failed to load stats on homepage', err);
+    }
   }
 
   if (featuredProperties.length === 0) {
