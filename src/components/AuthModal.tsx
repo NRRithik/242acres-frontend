@@ -63,7 +63,6 @@ export default function AuthModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl shadow-dropdown max-w-md w-full overflow-hidden border border-slate-200">
-        {/* Header */}
         <div className="bg-slate-900 text-white p-5 relative">
           <button
             onClick={closeAuthModal}
@@ -89,7 +88,6 @@ export default function AuthModal() {
           </p>
         </div>
 
-        {/* Tab Switcher */}
         <div className="flex border-b border-slate-200 bg-slate-50/50 text-xs font-semibold">
           <button
             onClick={() => {
@@ -119,7 +117,6 @@ export default function AuthModal() {
           </button>
         </div>
 
-        {/* Form Body */}
         <div className="p-5">
           {errorMsg && (
             <div className="mb-3.5 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs font-semibold text-rose-700 flex items-center space-x-2">
@@ -131,7 +128,6 @@ export default function AuthModal() {
           <form onSubmit={handleSubmit} className="space-y-3">
             {tab === 'register' && (
               <>
-                {/* Full Name */}
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1">
                     <UserIcon className="w-3.5 h-3.5 text-blue-600" />
@@ -142,30 +138,29 @@ export default function AuthModal() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Vikramaditya Singh"
+                    placeholder="e.g. Anand Kumar"
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:ring-1 focus:ring-blue-600 focus:outline-none"
                   />
                 </div>
 
-                {/* Role Selector */}
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                     I am a
                   </label>
-                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-100 rounded-lg text-xs font-semibold">
+                  <div className="grid grid-cols-3 gap-2">
                     {[
-                      { id: 'user', label: 'Buyer' },
+                      { id: 'user', label: 'Buyer / Tenant' },
                       { id: 'owner', label: 'Owner' },
                       { id: 'agent', label: 'Agent' },
                     ].map((r) => (
                       <button
                         key={r.id}
                         type="button"
-                        onClick={() => setRole(r.id as 'user' | 'owner' | 'agent')}
-                        className={`py-1.5 rounded-md transition-all ${
+                        onClick={() => setRole(r.id as any)}
+                        className={`py-1.5 rounded-lg text-xs font-semibold transition-all ${
                           role === r.id
-                            ? 'bg-white text-slate-900 shadow-xs font-bold'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-blue-600 text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
                         {r.label}
@@ -174,7 +169,6 @@ export default function AuthModal() {
                   </div>
                 </div>
 
-                {/* Phone */}
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1">
                     <Phone className="w-3.5 h-3.5 text-blue-600" />
@@ -191,7 +185,6 @@ export default function AuthModal() {
               </>
             )}
 
-            {/* Email */}
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1">
                 <Mail className="w-3.5 h-3.5 text-blue-600" />
@@ -202,12 +195,11 @@ export default function AuthModal() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@email.com"
+                placeholder="name@example.com"
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:ring-1 focus:ring-blue-600 focus:outline-none"
               />
             </div>
 
-            {/* Password with Eye Toggle */}
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1">
                 <Lock className="w-3.5 h-3.5 text-blue-600" />
@@ -219,16 +211,15 @@ export default function AuthModal() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Min 6 characters"
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-9 py-2 text-xs text-slate-900 focus:ring-1 focus:ring-blue-600 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none p-0.5"
-                  title={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -236,40 +227,44 @@ export default function AuthModal() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full mt-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm text-xs transition-all"
+              className="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg text-xs shadow-sm transition-all mt-4"
             >
               {isSubmitting
-                ? 'Processing...'
+                ? 'Please wait...'
                 : tab === 'login'
-                ? 'Sign In'
-                : 'Create Account'}
+                ? 'Sign In to 242acres'
+                : 'Create Free Account'}
             </button>
           </form>
 
-          {/* Quick Demo Logins */}
-          {tab === 'login' && (
-            <div className="mt-4 pt-3.5 border-t border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2">
-                1-Click Demo Accounts
-              </p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('owner@242acres.com')}
-                  className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium text-center transition-colors text-[11px]"
-                >
-                  Demo Owner
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('buyer@242acres.com')}
-                  className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium text-center transition-colors text-[11px]"
-                >
-                  Demo Buyer
-                </button>
-              </div>
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <span className="text-[11px] font-semibold text-slate-400 block mb-2 text-center uppercase tracking-wider">
+              Quick One-Click Demo Logins
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('anand.owner@example.com')}
+                className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[11px] font-semibold border border-blue-200 text-center transition-colors truncate"
+              >
+                Owner Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('rahul.buyer@example.com')}
+                className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded text-[11px] font-semibold border border-emerald-200 text-center transition-colors truncate"
+              >
+                Buyer Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('priya.agent@example.com')}
+                className="p-1.5 bg-purple-50 hover:bg-purple-100 text-purple-800 rounded text-[11px] font-semibold border border-purple-200 text-center transition-colors truncate"
+              >
+                Agent Demo
+              </button>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

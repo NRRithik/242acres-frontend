@@ -6,9 +6,6 @@ interface FetchClientOptions extends RequestInit {
   _isRetry?: boolean;
 }
 
-/**
- * Generic Fetcher wrapper with automatic JWT token refresh, error formatting, and Authorization header injection
- */
 async function fetchClient<T = any>(endpoint: string, options: FetchClientOptions = {}): Promise<ApiResponse<T>> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
@@ -16,12 +13,10 @@ async function fetchClient<T = any>(endpoint: string, options: FetchClientOption
     ...(options.headers as Record<string, string>),
   };
 
-  // Only set Content-Type to application/json if not FormData
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
-  // Attach token from localStorage if available in browser
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('accessToken');
     if (token && !headers['Authorization']) {
@@ -38,7 +33,6 @@ async function fetchClient<T = any>(endpoint: string, options: FetchClientOption
     const response = await fetch(url, config);
     const data = await response.json().catch(() => ({}));
 
-    // Handle 401 Unauthorized / Token Expired with Automatic Silent Refresh
     if (response.status === 401 && typeof window !== 'undefined' && !options._isRetry) {
       const refreshToken = localStorage.getItem('refreshToken');
       if (refreshToken && endpoint !== '/auth/refresh-token' && endpoint !== '/auth/login') {
@@ -56,7 +50,6 @@ async function fetchClient<T = any>(endpoint: string, options: FetchClientOption
               localStorage.setItem('refreshToken', refreshData.data.refreshToken);
             }
 
-            // Retry original request with the fresh access token
             const retryHeaders = {
               ...headers,
               Authorization: `Bearer ${refreshData.data.accessToken}`,
@@ -68,7 +61,6 @@ async function fetchClient<T = any>(endpoint: string, options: FetchClientOption
         }
       }
 
-      // If refresh also failed or no token was present
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       if (typeof window !== 'undefined' && window.dispatchEvent) {
@@ -98,10 +90,6 @@ async function fetchClient<T = any>(endpoint: string, options: FetchClientOption
     throw err;
   }
 }
-
-// -------------------------------------------------------------
-// API Services with TypeScript typings
-// -------------------------------------------------------------
 
 export const authApi = {
   login: (credentials: { email: string; password: string }) =>

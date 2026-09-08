@@ -20,13 +20,10 @@ import {
 } from 'lucide-react';
 import { propertyApi } from '../../../lib/api';
 import { Property } from '../../../types';
-import { formatPrice, formatNumber, getPropertyTypeLabel } from '../../../lib/utils';
+import { formatPrice, formatNumber, getPropertyTypeLabel, safeParseArray, getImageUrl, FALLBACK_PROPERTY_IMAGE } from '../../../lib/utils';
 import EmiCalculator from '../../../components/EmiCalculator';
 import SimilarProperties from '../../../components/SimilarProperties';
 import DetailInquiryCard from './DetailInquiryCard';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   try {
@@ -46,13 +43,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     const title = `${bhkPrefix}${typeLabel} for ${purpose} in ${prop.locality}, ${prop.city} - ${priceText}`;
     const description = `Verified ${bhkPrefix}${typeLabel} available for ${purpose} at ${prop.locality}, ${prop.city}. Area: ${prop.area_sqft} sqft. Direct contact with owner, 0% brokerage on 242acres.`;
 
-    let images: string[] = [];
-    try {
-      images = typeof prop.images === 'string' ? JSON.parse(prop.images) : prop.images || [];
-    } catch (e) {
-      images = [];
-    }
-    const mainImg = images[0] || FALLBACK_IMAGE;
+    const images = safeParseArray(prop.images);
+    const mainImg = getImageUrl(images[0]);
 
     return {
       title,
@@ -60,7 +52,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       openGraph: {
         title,
         description,
-        url: `http://localhost:3000/properties/${prop.slug || prop.id}`,
+        url: `https://242acres.vercel.app/properties/${prop.slug || prop.id}`,
         siteName: '242acres',
         images: [
           {
@@ -102,28 +94,17 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
     notFound();
   }
 
-  let images: string[] = [];
-  try {
-    images = typeof property.images === 'string' ? JSON.parse(property.images) : property.images || [];
-  } catch (e) {
-    images = [];
-  }
-  if (!images || images.length === 0) images = [FALLBACK_IMAGE];
-
-  let amenities: string[] = [];
-  try {
-    amenities = typeof property.amenities === 'string' ? JSON.parse(property.amenities) : property.amenities || [];
-  } catch (e) {
-    amenities = [];
-  }
+  const rawImages = safeParseArray(property.images);
+  const images = rawImages.length > 0 ? rawImages : [FALLBACK_PROPERTY_IMAGE];
+  const amenities = safeParseArray(property.amenities);
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
     name: property.title,
     description: property.description,
-    image: images,
-    url: `http://localhost:3000/properties/${property.slug || property.id}`,
+    image: images.map(getImageUrl),
+    url: `https://242acres.vercel.app/properties/${property.slug || property.id}`,
     offers: {
       '@type': 'Offer',
       price: property.price,
@@ -234,7 +215,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 h-[400px] rounded-2xl overflow-hidden shadow-card">
         <div className="md:col-span-8 relative h-full bg-slate-900">
           <img
-            src={images[0]?.startsWith('/uploads') ? `http://localhost:5000${images[0]}` : images[0]}
+            src={getImageUrl(images[0])}
             alt={property.title}
             className="w-full h-full object-cover"
           />
@@ -242,12 +223,11 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
         <div className="hidden md:grid md:col-span-4 grid-rows-2 gap-3 h-full">
           {[1, 2].map((idx) => {
-            const imgUrl = images[idx] || images[0];
-            const fullUrl = imgUrl?.startsWith('/uploads') ? `http://localhost:5000${imgUrl}` : imgUrl;
+            const imgPath = images[idx] || images[0];
             return (
               <div key={idx} className="relative h-full bg-slate-900 overflow-hidden">
                 <img
-                  src={fullUrl}
+                  src={getImageUrl(imgPath)}
                   alt={`${property.title} preview ${idx}`}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
@@ -266,7 +246,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <Bed className="w-4 h-4 text-blue-600 mb-1" />
                 <span className="text-[10px] text-slate-400 font-semibold block uppercase">Bedrooms</span>
                 <span className="text-sm font-bold text-slate-900">
-                  {property.bedrooms > 0 ? `${property.bedrooms} BHK` : 'N/A'}
+                  {property.bedrooms > 0 ? `${property.bedrooms} BHK` : 'Plot'}
                 </span>
               </div>
 
@@ -302,31 +282,29 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <Car className="w-4 h-4 text-blue-600 mb-1" />
                 <span className="text-[10px] text-slate-400 font-semibold block uppercase">Parking</span>
                 <span className="text-sm font-bold text-slate-900">
-                  {property.parking && property.parking > 0 ? `${property.parking} Covered` : 'Open'}
-                </span>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 mb-1" />
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">Availability</span>
-                <span className="text-sm font-bold text-emerald-700 capitalize">
-                  {property.status}
+                  {property.parking && property.parking > 0 ? `${property.parking} Covered` : 'None'}
                 </span>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
                 <Eye className="w-4 h-4 text-blue-600 mb-1" />
                 <span className="text-[10px] text-slate-400 font-semibold block uppercase">Views</span>
-                <span className="text-sm font-bold text-slate-900">{property.views_count || 1} views</span>
+                <span className="text-sm font-bold text-slate-900">{property.views_count || 1}</span>
+              </div>
+
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 mb-1" />
+                <span className="text-[10px] text-slate-400 font-semibold block uppercase">Listing ID</span>
+                <span className="text-sm font-bold text-slate-900">#{property.id}</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-card space-y-2">
-            <h3 className="text-base font-bold text-slate-900">About this Property</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-card space-y-3">
+            <h3 className="text-base font-bold text-slate-900">Description</h3>
+            <div className="text-xs text-slate-600 leading-relaxed whitespace-pre-line font-medium">
               {property.description}
-            </p>
+            </div>
           </div>
 
           {amenities.length > 0 && (
@@ -334,11 +312,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               <h3 className="text-base font-bold text-slate-900">Amenities & Features</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {amenities.map((amenity, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center space-x-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-800"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <div key={idx} className="flex items-center space-x-2 text-xs font-semibold text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>{amenity}</span>
                   </div>
                 ))}
@@ -346,17 +321,32 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
             </div>
           )}
 
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-card">
+            <h3 className="text-base font-bold text-slate-900 mb-4">Location & Neighborhood</h3>
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2 text-xs text-slate-700">
+                <Building2 className="w-4 h-4 text-slate-400" />
+                <span className="font-semibold">{property.address}</span>
+              </div>
+              <p className="text-xs text-slate-500 pl-6">
+                Locality: <strong className="text-slate-800">{property.locality}</strong>, City: <strong className="text-slate-800">{property.city}</strong>, State: <strong className="text-slate-800">{property.state}</strong> (PIN: {property.pincode})
+              </p>
+            </div>
+          </div>
+
           {property.listing_type !== 'rent' && (
-            <EmiCalculator initialPrice={Number(property.price)} />
+            <EmiCalculator initialPrice={property.price} />
           )}
         </div>
 
-        <div className="lg:col-span-4 sticky top-24">
+        <div className="lg:col-span-4 space-y-6 sticky top-20">
           <DetailInquiryCard property={property} />
         </div>
       </div>
 
-      <SimilarProperties propertyId={property.id} />
+      <div className="pt-8 border-t border-slate-200">
+        <SimilarProperties currentPropertyId={property.id} />
+      </div>
     </div>
   );
 }

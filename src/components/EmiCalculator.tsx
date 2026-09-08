@@ -4,8 +4,14 @@ import React, { useState, useMemo } from 'react';
 import { Calculator } from 'lucide-react';
 import { formatNumber } from '../lib/utils';
 
-export default function EmiCalculator({ initialPrice = 10000000 }: { initialPrice?: number }) {
-  const [loanAmount, setLoanAmount] = useState<number>(Math.round(initialPrice * 0.8));
+interface EmiCalculatorProps {
+  initialPrice?: number;
+  defaultPrice?: number;
+}
+
+export default function EmiCalculator({ initialPrice, defaultPrice }: EmiCalculatorProps) {
+  const basePrice = initialPrice || defaultPrice || 10000000;
+  const [loanAmount, setLoanAmount] = useState<number>(Math.round(basePrice * 0.8));
   const [interestRate, setInterestRate] = useState<number>(8.5);
   const [tenureYears, setTenureYears] = useState<number>(20);
 

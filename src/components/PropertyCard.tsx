@@ -14,27 +14,22 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { Property } from '../types';
-import { formatPrice, formatNumber } from '../lib/utils';
+import { formatPrice, formatNumber, safeParseArray, getImageUrl, FALLBACK_PROPERTY_IMAGE } from '../lib/utils';
 import InquiryModal from './InquiryModal';
 
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
+interface PropertyCardProps {
+  property: Property;
+}
 
-export default function PropertyCard({ property }: { property: Property }) {
+export default function PropertyCard({ property }: PropertyCardProps) {
   const [isInquiryOpen, setIsInquiryOpen] = useState<boolean>(false);
   const [currentImgIndex, setCurrentImgIndex] = useState<number>(0);
   const [isFavorited, setIsFavorited] = useState<boolean>(false);
 
-  let images: string[] = [];
-  try {
-    images =
-      typeof property.images === 'string'
-        ? JSON.parse(property.images)
-        : property.images || [];
-  } catch (e) {
-    images = [];
-  }
-  if (!images || images.length === 0) images = [FALLBACK_IMAGE];
+  if (!property) return null;
+
+  const rawImages = safeParseArray(property.images);
+  const images = rawImages.length > 0 ? rawImages : [FALLBACK_PROPERTY_IMAGE];
 
   const handleNextImage = (e: MouseEvent) => {
     e.preventDefault();
@@ -54,11 +49,7 @@ export default function PropertyCard({ property }: { property: Property }) {
     setIsFavorited(!isFavorited);
   };
 
-  let displayImg = images[currentImgIndex] || FALLBACK_IMAGE;
-  if (displayImg.startsWith('/uploads')) {
-    displayImg = `http://localhost:5000${displayImg}`;
-  }
-
+  const displayImg = getImageUrl(images[currentImgIndex] || images[0]);
   const propertyLink = `/properties/${property.slug || property.id}`;
 
   return (
@@ -68,12 +59,12 @@ export default function PropertyCard({ property }: { property: Property }) {
           <Link href={propertyLink} className="block w-full h-full">
             <img
               src={displayImg}
-              alt={property.title}
+              alt={property.title || 'Property listing'}
               className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
               loading="lazy"
               onError={(e: any) => {
                 e.target.onerror = null;
-                e.target.src = FALLBACK_IMAGE;
+                e.target.src = FALLBACK_PROPERTY_IMAGE;
               }}
             />
           </Link>
@@ -108,13 +99,17 @@ export default function PropertyCard({ property }: { property: Property }) {
           {images.length > 1 && (
             <div className="absolute inset-y-0 inset-x-2 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <button
+                type="button"
                 onClick={handlePrevImage}
+                aria-label="Previous photo"
                 className="w-7 h-7 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white flex items-center justify-center pointer-events-auto transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={handleNextImage}
+                aria-label="Next photo"
                 className="w-7 h-7 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white flex items-center justify-center pointer-events-auto transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -138,14 +133,14 @@ export default function PropertyCard({ property }: { property: Property }) {
 
             <Link href={propertyLink} className="block group-hover:text-blue-600 transition-colors mt-1">
               <h3 className="text-sm font-semibold text-slate-800 line-clamp-1">
-                {property.title}
+                {property.title || 'Untitled Property'}
               </h3>
             </Link>
 
             <p className="flex items-center text-xs text-slate-500 mt-1">
               <MapPin className="w-3.5 h-3.5 mr-1 text-slate-400 shrink-0" />
               <span className="truncate">
-                {property.locality}, {property.city}
+                {property.locality || ''}{property.locality && property.city ? ', ' : ''}{property.city || ''}
               </span>
             </p>
 
@@ -160,7 +155,7 @@ export default function PropertyCard({ property }: { property: Property }) {
               </div>
               <div className="flex items-center space-x-1">
                 <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
-                <span className="truncate">{property.area_sqft} sqft</span>
+                <span className="truncate">{property.area_sqft || 0} sqft</span>
               </div>
             </div>
           </div>
@@ -172,6 +167,7 @@ export default function PropertyCard({ property }: { property: Property }) {
             </div>
 
             <button
+              type="button"
               onClick={() => setIsInquiryOpen(true)}
               className="inline-flex items-center space-x-1 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-medium px-3 py-1.5 rounded-md text-xs transition-colors shadow-xs"
             >

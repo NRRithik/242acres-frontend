@@ -7,38 +7,50 @@ import { Property } from '../types';
 import { propertyApi } from '../lib/api';
 import PropertyCard from './PropertyCard';
 
-export default function SimilarProperties({ propertyId }: { propertyId: number }) {
+interface SimilarPropertiesProps {
+  propertyId?: number;
+  currentPropertyId?: number;
+}
+
+export default function SimilarProperties({ propertyId, currentPropertyId }: SimilarPropertiesProps) {
+  const targetId = propertyId || currentPropertyId;
   const [properties, setProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!propertyId) return;
+    if (!targetId) {
+      setIsLoading(false);
+      return;
+    }
 
     const fetchSimilar = async () => {
       setIsLoading(true);
       try {
-        const res = await propertyApi.getSimilar(propertyId);
-        if (res.success && res.data) {
+        const res = await propertyApi.getSimilar(targetId);
+        if (res.success && Array.isArray(res.data)) {
           setProperties(res.data);
+        } else {
+          setProperties([]);
         }
       } catch (err) {
         console.error('Failed to load similar properties', err);
+        setProperties([]);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchSimilar();
-  }, [propertyId]);
+  }, [targetId]);
 
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {[1, 2, 3].map((n) => (
           <div key={n} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-card">
-            <div className="h-44 bg-slate-100 rounded-lg skeleton-shimmer" />
-            <div className="h-4 bg-slate-100 rounded w-3/4 skeleton-shimmer" />
-            <div className="h-3 bg-slate-100 rounded w-1/2 skeleton-shimmer" />
+            <div className="h-44 bg-slate-100 rounded-lg animate-pulse" />
+            <div className="h-4 bg-slate-100 rounded w-3/4 animate-pulse" />
+            <div className="h-3 bg-slate-100 rounded w-1/2 animate-pulse" />
           </div>
         ))}
       </div>

@@ -28,7 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [authModal, setAuthModal] = useState<AuthModalState>({ isOpen: false, initialTab: 'login' });
 
-  // Load user profile on mount
   useEffect(() => {
     const initAuth = async () => {
       const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
@@ -68,7 +67,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     initAuth();
 
-    // Listen for global session expiry events
     const handleSessionExpired = () => {
       setUser(null);
       setAuthModal({ isOpen: true, initialTab: 'login' });

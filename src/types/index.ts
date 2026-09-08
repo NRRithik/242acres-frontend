@@ -18,13 +18,15 @@ export interface Property {
   owner_name?: string;
   owner_email?: string;
   owner_phone?: string;
+  owner_role?: string;
+  owner_avatar?: string;
   title: string;
   slug: string;
   description: string;
   property_type: PropertyType;
   listing_type: ListingType;
   price: number;
-  price_per_sqft?: number;
+  price_per_sqft?: number | null;
   area_sqft: number;
   bedrooms: number;
   bathrooms: number;
@@ -47,6 +49,29 @@ export interface Property {
   views_count?: number;
   created_at: string;
   updated_at?: string;
+}
+
+export interface PropertyFormData {
+  title: string;
+  description: string;
+  property_type: PropertyType;
+  listing_type: ListingType;
+  price: string;
+  area_sqft: string;
+  bedrooms: number;
+  bathrooms: number;
+  balconies: number;
+  furnishing: FurnishingType;
+  parking: number;
+  floor_number: number;
+  total_floors: number;
+  address: string;
+  locality: string;
+  city: string;
+  state: string;
+  pincode: string;
+  amenities: string[];
+  status?: PropertyStatus;
 }
 
 export interface Inquiry {
